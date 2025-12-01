@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz - Card {{ current_page }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        /* ===== THEME ADAPTATION (Vibrant Gradient Background & Block Style) ===== */
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #4b0082, #8a2be2, #00008b); /* Deep Purple to Blue Gradient */
+            min-height: 100vh;
+        }
+        
+        /* General Text/Color Adjustments for Dark Background */
+        .text-muted {
+            color: rgba(255, 255, 255, 0.7) !important;
+        }
+
+        /* Title/Header Area Styling */
+        .quiz-header {
+            background: rgba(255, 255, 255, 0.1); /* Slightly transparent white for blend */
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 3px solid #000;
+        }
+
+        .quiz-header h1 {
+            color: #1e90ff !important; /* Dodger Blue for the title */
+            font-family: 'Bungee', cursive;
+            text-shadow: 2px 2px 0 #000;
+            font-size: 1.5rem;
+        }
+
+        /* --- BUTTON STYLES (Matching Home Page Block Look) --- */
+        .btn {
+            font-weight: 700;
+            text-transform: uppercase;
+            border: 3px solid #000;
+            border-radius: 10px !important;
+            box-shadow: 4px 4px 0 #000;
+            transition: all 0.1s ease;
+        }
+        
+        .btn:hover {
+            transform: translate(1px, 1px);
+            box-shadow: 3px 3px 0 #000;
+        }
+
+        /* Navigation Buttons */
+        .btn-outline-secondary {
+            background-color: #7fffd4; /* Aquamarine for Previous/Home */
+            color: #000;
+            --bs-btn-border-color: #000;
+            --bs-btn-hover-bg: #3cb371;
+            --bs-btn-hover-border-color: #000;
+        }
+        
+        .btn-primary {
+            background-color: #ff6347; /* Tomato for Next */
+            color: #000;
+            --bs-btn-border-color: #000;
+            --bs-btn-hover-bg: #e5533d;
+            --bs-btn-hover-border-color: #000;
+        }
+        
+        .btn-success {
+            background-color: #ffd700; /* Gold for Finish Quiz */
+            color: #000;
+            --bs-btn-border-color: #000;
+            --bs-btn-hover-bg: #ccac00;
+            --bs-btn-hover-border-color: #000;
+        }
+        
+        /* --- FLASHCARD STYLES (Matching Home Page Card Look) --- */
+        .flashcard-wrapper {
+            /* This wrapper keeps the overall visual size of the card from the image */
+            width: 100%;
+            max-width: 750px;
+            height: 380px; 
+            margin: 0 auto;
+            perspective: 1200px; /* Perspective needed for 3D flip */
+            cursor: pointer;
+            margin-top: 20px; /* Space between progress and card */
+        }
+
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+        }
+        
+        .flashcard-wrapper.flipped .flashcard-inner {
+             transform: rotateY(180deg);
+        }
+
+        .flashcard-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden; /* Crucial for flip effect */
+            
+            /* Block style border/shadow (applied to both faces) */
+            border-radius: 30px;
+            box-shadow: 10px 10px 0 #000; 
+            border: 5px solid #000;
+            
+            padding: 40px 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-size: 1.4rem;
+            line-height: 1.55;
+            color: #ffffff;
+        }
+        
+        /* Front: Question (Magenta/Pink) */
+        .flashcard-front {
+            background: #ff00ff; /* Magenta */
+        }
+        
+        /* Back: Answer (Blue Violet/Dark Purple) */
+        .flashcard-back {
+            background: #8a2be2; /* Blue Violet */
+            transform: rotateY(180deg); /* Position for the back of the card */
+        }
+        
+        .label {
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5); /* Stronger shadow for readability */
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+        
+        .content {
+            font-size: 1.5rem;
+            font-weight: 500;
+        }
+        
+        /* --- Progress Bar Styles --- */
+        .progress-text {
+            color: #fff;
+            font-weight: 600;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            margin-bottom: 1.5rem;
+        }
+        .progress-bar-container {
+            background: rgba(255, 255, 255, 0.3); /* Lighter background for contrast */
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 12px 0;
+            border: 1px solid rgba(0,0,0,0.5);
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #ffd700, #ff6347); /* Yellow/Orange gradient for fill */
+            width: {% widthratio current_page total_pages 100 %}%; 
+            transition: width 0.4s ease;
+        }
+
+        /* Instruction Text */
+        .instructions {
+            color: #fff !important;
+            opacity: 0.8;
+        }
+        
+        /* Media Queries kept simple */
+        @media (max-width: 576px) {
+            .flashcard-wrapper {
+                height: 320px;
+            }
+            .content {
+                font-size: 1.35rem;
+            }
+        }
+        
+    </style>
+</head>
+<body>
+    <div class="container py-4 py-md-5">
+        
+        <div class="quiz-header">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h1 class="h4 mb-0 fw-bold">
+                    <i class="bi bi-journal-text me-2"></i>Flashcard Quiz
+                </h1>
+                <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-house me-1"></i>Home
+                </a>
+            </div>
+        </div>
+
+        <div class="text-center progress-text">
+            <div class="d-flex justify-content-between mb-1">
+                <span>Start</span>
+                <span>Card {{ current_page }} of {{ total_pages }}</span>
+                <span>Finish</span>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-fill"></div>
+            </div>
+        </div>
+
+        <div class="flashcard-wrapper" id="quiz-card"> 
+            <div class="flashcard-inner">
+                <div class="flashcard-face flashcard-front">
+                    <div class="label">QUESTION</div>
+                    <div class="content">{{ card.question }}</div>
+                </div>
+                <div class="flashcard-face flashcard-back">
+                    <div class="label">ANSWER</div>
+                    <div class="content">{{ card.answer }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-center gap-3 mt-5 nav-buttons">
+            {% if has_prev %}
+                <a href="{% url 'quiz_question' page=current_page|add:-1 %}" class="btn btn-outline-secondary px-4">
+                    <i class="bi bi-arrow-left"></i> Previous
+                </a>
+            {% else %}
+                <button class="btn btn-outline-secondary px-4" disabled>
+                    <i class="bi bi-arrow-left"></i> Previous
+                </button>
+            {% endif %}
+
+            {% if has_next %}
+                <a href="{% url 'quiz_question' page=current_page|add:1 %}" class="btn btn-primary px-4">
+                    Next <i class="bi bi-arrow-right"></i>
+                </a>
+            {% else %}
+                <a href="{% url 'home' %}" class="btn btn-success px-4">
+                    Finish Quiz <i class="bi bi-check-circle-fill"></i>
+                </a>
+            {% endif %}
+        </div>
+
+        <div class="text-center instructions mt-4 small">
+            💡 Click the card or press <kbd>Space</kbd> to flip
+        </div>
+    </div>
+
+    <script>
+        const quizCard = document.getElementById('quiz-card');
+
+        // Centralized function to handle the flip logic
+        function toggleFlip() {
+            quizCard.classList.toggle('flipped');
+        }
+
+        // Spacebar to flip
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                toggleFlip();
+            }
+        });
+
+        // Click listener for desktop/mouse input
+        quizCard.addEventListener('click', toggleFlip);
+        
+        // Touch listener for mobile input
+        quizCard.addEventListener('touchstart', (e) => {
+            e.preventDefault(); 
+            toggleFlip();
+        }, { passive: false });
+    </script>
+</body>
+</html>
